@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise! 💌</title>
+    <style>
+        :root { --bg: #fff5f8; --env-color: #ff8fab; --paper: #ffffff; }
+        body { background: var(--bg); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; font-family: 'Nunito', sans-serif; overflow: hidden; }
+        
+        /* Floating Exam Icons */
+        .decor { position: fixed; font-size: 25px; pointer-events: none; z-index: 0; animation: floatUp 5s linear infinite; opacity: 0; }
+        @keyframes floatUp {
+            0% { transform: translateY(110vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Envelope Styling */
+        .envelope-wrapper { cursor: pointer; position: relative; z-index: 10; transition: transform 0.3s; }
+        .envelope { position: relative; width: 300px; height: 200px; background: var(--env-color); border-radius: 0 0 15px 15px; box-shadow: 0 15px 35px rgba(255, 143, 171, 0.3); }
+        .flap { position: absolute; top: 0; width: 0; height: 0; border-left: 150px solid transparent; border-right: 150px solid transparent; border-top: 110px solid #ff7597; transform-origin: top; transition: transform 0.6s ease; z-index: 3; }
+
+        /* The Letter */
+        .letter { position: absolute; bottom: 10px; left: 15px; width: 270px; height: 180px; background: var(--paper); border-radius: 10px; transition: transform 0.6s ease; z-index: 2; text-align: center; padding: 25px; box-sizing: border-box; box-shadow: 0 0 15px rgba(0,0,0,0.1); }
+        .letter p { color: #5d4a4a; font-size: 1.3rem; font-weight: bold; margin: 0; line-height: 1.4; }
+
+        /* Open State */
+        .envelope-wrapper.open .flap { transform: rotateX(180deg); z-index: 1; }
+        .envelope-wrapper.open .letter { transform: translateY(-140px); z-index: 2; }
+
+        .hint { position: absolute; bottom: -60px; width: 100%; text-align: center; color: #ff8fab; font-weight: bold; animation: blink 1.5s infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    </style>
+</head>
+<body>
+
+    <div id="decor-container"></div>
+
+    <div class="envelope-wrapper" id="envelope" onclick="openEnvelope()">
+        <div class="flap"></div>
+        <div class="envelope"></div>
+        <div class="letter">
+            <p>Good luck for your exam tomorrow, Princess! ✍️✨</p>
+            <p style="font-size: 0.9rem; margin-top: 15px; color: #ff8fab;">I believe in you! ❤️</p>
+        </div>
+        <div class="hint">Tap to open your luck 💌</div>
+    </div>
+
+    <audio id="luckSound">
+        <source src="goodluck.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Create floating pencils and sparkles
+        function createDecor() {
+            const icons = ['✏️', '✨', '📚', '⭐', '💯'];
+            const decor = document.createElement('div');
+            decor.classList.add('decor');
+            decor.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+            decor.style.left = Math.random() * 100 + 'vw';
+            decor.style.animationDuration = (Math.random() * 2 + 3) + 's';
+            document.getElementById('decor-container').appendChild(decor);
+            setTimeout(() => decor.remove(), 5000);
+        }
+        setInterval(createDecor, 400);
+
+        function openEnvelope() {
+            const env = document.getElementById('envelope');
+            const sound = document.getElementById('luckSound');
+            
+            if (!env.classList.contains('open')) {
+                env.classList.add('open');
+                
+                // Try playing your uploaded goodluck.mp3
+                sound.play().catch(() => {
+                    // Backup: Phone voice if file is missing
+                    const speech = new SpeechSynthesisUtterance("Good luck for your exam tomorrow");
+                    speech.lang = 'en-US';
+                    window.speechSynthesis.speak(speech);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
+ 
